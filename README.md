@@ -1,106 +1,110 @@
-# Flask App — AWS ECS Deployment
+🚀 Docker Image Optimization using Multi-Stage Builds & Distroless
 
-A minimal Flask web application built for learning containerization and deployment to **AWS ECS (Elastic Container Service)**.
+This project demonstrates how to significantly reduce Docker image size and improve container security using Multi-Stage Builds and Distroless images.
 
-Part of the [TrainWithShubham](https://github.com/TrainWithShubham) — DevOps Zero To Hero course.
+📌 Problem
 
-![Python](https://img.shields.io/badge/Python-3.14-blue)
-![Flask](https://img.shields.io/badge/Flask-3.1.1-green)
-![Docker](https://img.shields.io/badge/Docker-Ready-2496ED)
-![AWS ECS](https://img.shields.io/badge/AWS-ECS-FF9900)
+The initial Docker image size was:
 
-## Features
+~1.13 GB
 
-- Responsive landing page with modern glassmorphism UI
-- `/health` endpoint for ECS load balancer health checks
-- Two Dockerfiles — simple and multistage (distroless)
+Large images cause:
 
-## Tech Stack
+Slower deployments
 
-| Component | Technology |
-|-----------|------------|
-| Framework | Flask 3.1.1 |
-| Runtime   | Python 3.14 |
-| Container | Docker (python-slim / distroless) |
-| Deploy    | AWS ECS |
+Higher registry storage usage
 
-## Project Structure
+Increased network transfer time
 
-```
-flask-app-ecs/
-├── app.py                 # Flask app with routes
-├── run.py                 # Entry point (host 0.0.0.0, port 80)
-├── requirements.txt       # Python dependencies
-├── templates/
-│   └── index.html         # Landing page
-├── Dockerfile             # Simple single-stage build
-└── Dockerfile-multi       # Multistage build with distroless
-```
+Larger security attack surface
 
-## Quick Start
+🛠 Solution
+1️⃣ Multi-Stage Build
 
-### Run locally
+Used python:3.14-slim as a builder stage to install dependencies separately.
 
-```bash
-pip install -r requirements.txt
-python run.py
-```
+Dependencies installed into /app/libraries
 
-App runs at **http://localhost:80**.
+Build tools kept only in the builder stage
 
-### Run with Docker
+Clean separation of build-time and runtime layers
 
-**Simple build:**
+2️⃣ Distroless Runtime Image
 
-```bash
-docker build -t flask-app .
-docker run -p 80:80 flask-app
-```
+Final stage uses:
 
-**Multistage build (smaller, production-grade):**
+gcr.io/distroless/python3-debian12
 
-```bash
-docker build -f Dockerfile-multi -t flask-app .
-docker run -p 80:80 flask-app
-```
+Distroless images contain only the runtime essentials:
 
-## Dockerfiles Explained
+No shell
 
-### Simple (`Dockerfile`)
+No package manager
 
-Single-stage build using `python:3.14-slim`. Straightforward — copies everything, installs dependencies, runs the app. Good for development and learning.
+No unnecessary OS tools
 
-### Multistage (`Dockerfile-multi`)
+Minimal attack surface
 
-Two-stage build:
-1. **Builder stage** — installs dependencies into a separate directory using `python:3.14-slim`
-2. **Final stage** — copies only the app and deps into a `distroless` image
+📉 Result
+Before Optimization	After Optimization
+1.13 GB	63.2 MB
 
-Benefits:
-- Smaller final image (no pip, no shell, no OS utilities)
-- Reduced attack surface — distroless images contain only the app and its runtime
-- Better layer caching — dependencies are copied before source code
+✅ ~94% size reduction
+✅ Faster push/pull time
+✅ Improved security posture
+✅ Production-ready container design
 
-## Endpoints
+📂 Project Structure
+.
+├── Dockerfile.multistage
+├── requirements.txt
+├── run.py
+└── ...
+🐳 Build & Run
+Build the image
+docker build -f Dockerfile.multistage -t optimized-python-app .
+Run the container
+docker run -p 80:80 optimized-python-app
+🔐 Why Distroless?
 
-| Route     | Method | Description                     |
-|-----------|--------|---------------------------------|
-| `/`       | GET    | Landing page                    |
-| `/health` | GET    | Health check (returns `Server is up and running`) |
+Distroless images are recommended for production because they:
 
-## Deploy to AWS ECS
+Reduce CVE exposure
 
-High-level steps to deploy this app on ECS:
+Enforce minimalism
 
-1. **Push image to ECR**
-   ```bash
-   aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com
-   docker tag flask-app:latest <account-id>.dkr.ecr.<region>.amazonaws.com/flask-app:latest
-   docker push <account-id>.dkr.ecr.<region>.amazonaws.com/flask-app:latest
-   ```
+Improve container security
 
-2. **Create ECS Task Definition** — specify the ECR image, port 80, memory/CPU limits
+Prevent shell access inside containers
 
-3. **Create ECS Service** — attach to a cluster, configure desired count, link to a load balancer
+🎯 Key Learnings
 
-4. **Configure ALB** — target group pointing to port 80, use `/health` as the health check path
+Always separate build and runtime stages
+
+Keep containers minimal
+
+Avoid shipping unnecessary tools in production images
+
+Optimize for both performance and security
+
+📸 Screenshots
+
+Image size comparison
+
+Multi-stage Dockerfile
+
+Running application
+
+📚 Tech Stack
+
+Python 3.14
+
+Docker
+
+Multi-Stage Builds
+
+Distroless Images
+
+🤝 Credits
+
+This project was initially cloned from another repository for learning purposes and later modified and optimized independently.
