@@ -1,110 +1,129 @@
-🚀 Docker Image Optimization using Multi-Stage Builds & Distroless
+# 🚀 Docker Image Optimization using Multi-Stage Builds & Distroless
 
-This project demonstrates how to significantly reduce Docker image size and improve container security using Multi-Stage Builds and Distroless images.
+This project demonstrates how to significantly reduce Docker image size and improve container security using **Multi-Stage Builds** and **Distroless images**.
 
-📌 Problem
+---
+
+## 📌 Problem
 
 The initial Docker image size was:
 
-~1.13 GB
+> **~1.13 GB**
 
 Large images cause:
 
-Slower deployments
+- Slower deployments  
+- Higher registry storage usage  
+- Increased network transfer time  
+- Larger security attack surface  
 
-Higher registry storage usage
+---
 
-Increased network transfer time
+## 🛠 Solution
 
-Larger security attack surface
+### 1️⃣ Multi-Stage Build
 
-🛠 Solution
-1️⃣ Multi-Stage Build
+Used `python:3.14-slim` as a **builder stage** to install dependencies separately.
 
-Used python:3.14-slim as a builder stage to install dependencies separately.
+- Dependencies installed into `/app/libraries`
+- Build tools kept only in the builder stage
+- Clean separation of build-time and runtime layers
 
-Dependencies installed into /app/libraries
-
-Build tools kept only in the builder stage
-
-Clean separation of build-time and runtime layers
-
-2️⃣ Distroless Runtime Image
+### 2️⃣ Distroless Runtime Image
 
 Final stage uses:
 
+```
 gcr.io/distroless/python3-debian12
+```
 
 Distroless images contain only the runtime essentials:
 
-No shell
+- No shell  
+- No package manager  
+- No unnecessary OS tools  
+- Minimal attack surface  
 
-No package manager
+---
 
-No unnecessary OS tools
+## 📉 Result
 
-Minimal attack surface
+| Before Optimization | After Optimization |
+|---------------------|-------------------|
+| 1.13 GB             | 63.2 MB           |
 
-📉 Result
-Before Optimization	After Optimization
-1.13 GB	63.2 MB
+✅ ~94% size reduction  
+✅ Faster push/pull time  
+✅ Improved security posture  
+✅ Production-ready container design  
 
-✅ ~94% size reduction
-✅ Faster push/pull time
-✅ Improved security posture
-✅ Production-ready container design
+---
 
-📂 Project Structure
+## 📂 Project Structure
+
+```
 .
 ├── Dockerfile.multistage
 ├── requirements.txt
 ├── run.py
 └── ...
-🐳 Build & Run
-Build the image
+```
+
+---
+
+## 🐳 Build & Run
+
+### Build the image
+
+```bash
 docker build -f Dockerfile.multistage -t optimized-python-app .
-Run the container
+```
+
+### Run the container
+
+```bash
 docker run -p 80:80 optimized-python-app
-🔐 Why Distroless?
+```
+
+---
+
+## 🔐 Why Distroless?
 
 Distroless images are recommended for production because they:
 
-Reduce CVE exposure
+- Reduce CVE exposure  
+- Enforce minimalism  
+- Improve container security  
+- Prevent shell access inside containers  
 
-Enforce minimalism
+---
 
-Improve container security
+## 🎯 Key Learnings
 
-Prevent shell access inside containers
+- Always separate build and runtime stages  
+- Keep containers minimal  
+- Avoid shipping unnecessary tools in production images  
+- Optimize for both performance and security  
 
-🎯 Key Learnings
+---
 
-Always separate build and runtime stages
+## 📸 Screenshots
 
-Keep containers minimal
+- Image size comparison  
+- Multi-stage Dockerfile  
+- Running application  
 
-Avoid shipping unnecessary tools in production images
+---
 
-Optimize for both performance and security
+## 📚 Tech Stack
 
-📸 Screenshots
+- Python 3.14  
+- Docker  
+- Multi-Stage Builds  
+- Distroless Images  
 
-Image size comparison
+---
 
-Multi-stage Dockerfile
-
-Running application
-
-📚 Tech Stack
-
-Python 3.14
-
-Docker
-
-Multi-Stage Builds
-
-Distroless Images
-
-🤝 Credits
+## 🤝 Credits
 
 This project was initially cloned from another repository for learning purposes and later modified and optimized independently.
